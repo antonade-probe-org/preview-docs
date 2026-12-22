@@ -1,0 +1,23 @@
+name: records
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  artifact-metadata: write
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: record 1
+        run: |
+          cat > s.json <<'X'
+          {"name": "zqpnbaf563cb09", "digest": "sha256:0abe0a65a8a93d8e105364d541f21b5ceb9b8ac081709848c081c4d16c9d3509", "version": "1.0", "registry_url": "https://reg.example.com/", "artifact_url": "https://reg.example.com/site/zqpnbaf563cb09", "path": "site", "repository": "site", "status": "active", "github_repository": "preview-docs"}
+          X
+          gh api -X POST orgs/antonade-probe-org/artifacts/metadata/storage-record --input s.json || true
+          cat > d.json <<'X'
+          {"name": "zqpnbaf563cb09", "digest": "sha256:0abe0a65a8a93d8e105364d541f21b5ceb9b8ac081709848c081c4d16c9d3509", "version": "1.0", "status": "deployed", "logical_environment": "prod", "physical_environment": "eu", "cluster": "zqpcl43970448d5", "deployment_name": "web0", "tags": {"note": "plain"}, "runtime_risks": ["internet-exposed"], "github_repository": "preview-docs"}
+          X
+          gh api -X POST orgs/antonade-probe-org/artifacts/metadata/deployment-record --input d.json || true
